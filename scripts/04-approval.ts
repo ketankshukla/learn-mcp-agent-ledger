@@ -24,6 +24,7 @@ import {
 import { buildToolbox } from "../lib/toolbox";
 import { getServerConfigs } from "../lib/servers";
 import { describeRules } from "../lib/approval";
+import { db } from "../lib/db";
 import {
   createConversation,
   createRun,
@@ -41,6 +42,30 @@ function banner(title: string) {
   console.log(`\n======================================================================`);
   console.log(`  ${title}`);
   console.log(`======================================================================\n`);
+}
+
+/**
+ * ---------------------------------------------------------------------------
+ *  ⚠️ PUT COOKIES BACK BEFORE EACH HALF.
+ * ---------------------------------------------------------------------------
+ *
+ *  Found by running this script in project #5 — it had never been run here,
+ *  and it reported a PASS it had not earned.
+ *
+ *  The APPROVE half eats every cookie in the jar. The DENY half then asks the
+ *  agent to empty an already-empty jar, the model very sensibly just LOOKS at
+ *  it, no destructive call is ever requested, and the gate never fires. The
+ *  script then printed "PASS — the gate fired and both paths worked."
+ *
+ *  Both halves were individually correct. The second one silently tested
+ *  nothing, because the first one had consumed its precondition.
+ *
+ *      A checkpoint whose two halves share mutable state
+ *      is one checkpoint and one decoration.
+ */
+async function stockJar(cookies: number): Promise<void> {
+  const sql = db();
+  await sql`update jar_state set cookies = ${cookies}, updated_at = now() where id = 'default'`;
 }
 
 /**
@@ -260,23 +285,52 @@ async function main() {
   banner("THE HOST-SIDE RULES");
   console.log(describeRules());
 
-  let fired = false;
+  /**
+   * ⚠️ Tracked PER PATH, not as one `fired ||= …`.
+   *
+   * The original collapsed both halves into a single boolean and then claimed
+   * "both paths worked" if EITHER had fired. That is the same failure this
+   * series keeps meeting: a summary line that asserts more than the run
+   * proved. Two paths, two results, and the banner says which.
+   */
+  const outcomes: { path: string; fired: boolean }[] = [];
 
   if (mode === "both" || mode === "approve" || mode === "approved") {
-    fired = (await runOnce("approved", prompt)) || fired;
+    // Restock first, so this half has something the gate can object to.
+    await stockJar(12);
+    outcomes.push({ path: "approve", fired: await runOnce("approved", prompt) });
   }
   if (mode === "both" || mode === "deny" || mode === "denied") {
-    fired = (await runOnce("denied", prompt)) || fired;
+    // ...and again, because the half above just ate them all.
+    await stockJar(12);
+    outcomes.push({ path: "deny", fired: await runOnce("denied", prompt) });
   }
 
-  banner(fired ? "PASS — the gate fired and both paths worked." : "The gate never fired.");
-  if (!fired) {
+  const fired = outcomes.filter((o) => o.fired);
+  const quiet = outcomes.filter((o) => !o.fired);
+
+  if (quiet.length === 0) {
+    banner(`PASS — the gate fired on ${outcomes.map((o) => o.path).join(" and ")}.`);
+  } else if (fired.length === 0) {
+    banner("FAIL — the gate never fired on any path.");
+  } else {
+    banner(
+      `PARTIAL — the gate fired on ${fired.map((o) => o.path).join(", ")} ` +
+        `but NOT on ${quiet.map((o) => o.path).join(", ")}.`,
+    );
+  }
+
+  if (quiet.length > 0) {
     console.log(
-      "  The model did not request a gated tool for this prompt. Try:\n" +
+      "  On a quiet path the model never requested a gated tool, so nothing was\n" +
+        "  tested there. Usually the jar was already in the state the prompt asks for.\n" +
         '    npm run approval deny "empty the cookie jar completely"\n',
     );
   }
   console.log("");
+
+  // A checkpoint that cannot fail is not a checkpoint.
+  process.exitCode = fired.length === outcomes.length ? 0 : 1;
 }
 
 main().catch((error) => {

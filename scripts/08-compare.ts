@@ -302,16 +302,64 @@ async function main() {
     `  ${"comparable cases".padEnd(width)}   ${String(Math.round(overall[0].rate * 100)).padStart(4)}% ${overall[0].passed}/${overall[0].total}   ${String(Math.round(overall[1].rate * 100)).padStart(4)}% ${overall[1].passed}/${overall[1].total}`,
   );
 
-  console.log("\n  COST");
+  // -------------------------------------------------------------------
+  //  ⚠️ THE RATIO MUST COMPARE THE SAME AMOUNT OF WORK.
+  //
+  //  Project #4 wrote gotcha 9 about this, built `usageByGroup` to fix it —
+  //  and then computed the headline from the raw totals anyway. The data
+  //  structure was right and nothing consumed it, so the bug the appendix
+  //  described was still live. Running this script in project #5 reproduced
+  //  it: "the crew cost 2.01x", from 1 single-mode run against 2 crew-mode
+  //  runs, with the verdict line confidently concluding "delegation is pure
+  //  overhead."
+  //
+  //  `crew-one-approval` is delegation-only, so crew mode always executes at
+  //  least one observation group that single mode cannot. Dividing the totals
+  //  therefore measures "the crew did more runs" and calls it a price.
+  //
+  //  So: intersect the groups, and compare only those. The full spend is still
+  //  printed — it is what the run really cost you — but it is labelled as
+  //  such, and it is NOT the number the verdict uses.
+  // -------------------------------------------------------------------
+  const sharedGroups = [...results[0].usageByGroup.keys()].filter((key) =>
+    results[1].usageByGroup.has(key),
+  );
+
+  const sharedUsage = (r: (typeof results)[number]): TokenUsage => {
+    const sum = emptyUsage();
+    for (const key of sharedGroups) addUsage(sum, r.usageByGroup.get(key)!);
+    return sum;
+  };
+
+  const skipped = [...results[1].usageByGroup.keys()].filter(
+    (key) => !results[0].usageByGroup.has(key),
+  );
+
+  console.log(`\n  COST — on the ${sharedGroups.length} run type(s) BOTH modes did`);
+  for (const r of results) {
+    const shared = sharedUsage(r);
+    console.log(
+      `    ${r.mode.label.padEnd(11)} ${totalTokens(shared).toLocaleString().padStart(10)} tokens   ~$${estimateDollars(shared).toFixed(3)} (estimate)`,
+    );
+  }
+
+  console.log("\n  FULL SPEND — what each mode actually cost, all run types");
   for (const r of results) {
     const t = totalTokens(r.usage);
     console.log(
       `    ${r.mode.label.padEnd(11)} ${t.toLocaleString().padStart(10)} tokens   ~$${estimateDollars(r.usage).toFixed(3)} (estimate)   ${r.seconds.toFixed(0)}s`,
     );
   }
+  if (skipped.length > 0) {
+    console.log(
+      `    ⚠️  crew mode also ran ${skipped.length} delegation-only group(s) single mode cannot:`,
+    );
+    console.log(`        ${skipped.join(", ")}`);
+    console.log(`        — which is why the ratio above uses only the shared groups.`);
+  }
 
-  const singleTokens = totalTokens(results[0].usage);
-  const crewTokens = totalTokens(results[1].usage);
+  const singleTokens = totalTokens(sharedUsage(results[0]));
+  const crewTokens = totalTokens(sharedUsage(results[1]));
   const ratio = singleTokens > 0 ? crewTokens / singleTokens : 0;
 
   // -------------------------------------------------------------------

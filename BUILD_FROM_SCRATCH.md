@@ -23,7 +23,7 @@ This project **extends [project #4](https://github.com/ketankshukla/learn-mcp-ag
 | [8](#stage-8--wire-it-into-the-loop) | Wired into the loop, with a live meter |
 | [9](#stage-9--the-ui-and-the-dial) | The UI, and the dial |
 | [10](#stage-10--verify-and-ship) | Verified and shipped |
-| [A](#appendix-a--the-nine-things-that-actually-broke) | **Appendix A — the nine things that actually broke** |
+| [A](#appendix-a--the-eleven-things-that-actually-broke) | **Appendix A — the eleven things that actually broke** |
 | [B](#appendix-b--debugging-playbook) | Appendix B — debugging playbook |
 | [C](#appendix-c--command-reference) | Appendix C — command reference |
 
@@ -364,9 +364,9 @@ Then set the secrets, redeploy, and **exercise the actual feature** on the deplo
 
 ---
 
-## Appendix A — The nine things that actually broke
+## Appendix A — The eleven things that actually broke
 
-Real failures from this build.
+Real failures from this build. **The last two were found by running inherited scripts that had never been run in this repo** — both had been reported as working, and both were lying.
 
 ### Gotcha 1 — The feature everyone documents does not work here
 
@@ -474,6 +474,46 @@ Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\win\async.c
 **Fix:** encode both rates and the date the intro ends, stamp `PRICES_CHECKED_ON`, and print it in the UI and the checkpoint scripts. And — the load-bearing half — **the gate reasons in standard prices while the ledger records effective ones.** A ceiling computed with a temporary discount silently loosens the day the discount ends.
 
 **Lesson:** estimate high, bill honestly. And when a value has an expiry date, **make the expiry date part of the value.**
+
+### Gotcha 10 — Project #4's gotcha 9 was still live in project #4's own script
+
+**Symptom:** `npm run compare` had never been run in this repo. Run once, it reported:
+
+```
+  ANSWER QUALITY : one agent 100%   vs   crew 100%   (+0 points)
+  COST           : the crew cost 2.01x what one agent cost
+  → Same answer, 2.01x the price. At 60 jars delegation is pure overhead.
+```
+
+That conclusion is **wrong**, and project #4's README already says so — its corrected table calls 60 jars "a wash."
+
+**Cause:** look at the row above the verdict. `ONE AGENT` scored **2** comparable cases; `A CREW` scored **4**. `crew-one-approval` is delegation-only, so crew mode runs an observation group single mode *cannot*. The ratio divided **one run's tokens by two runs' tokens** and called the difference a price.
+
+This is precisely gotcha 9 from project #4. What makes it worth its own entry is that **project #4 built the fix and never wired it up.** `usageByGroup` is populated on line 185 and stored on the results object — and the verdict on line 313 reads `results[n].usage`, the raw totals, ignoring it entirely. The data structure was correct, nothing consumed it, and the README asserted the fix had landed.
+
+**Fix:** intersect the two modes' group keys, sum only the shared ones for the ratio, and print the full spend separately and clearly labelled. Re-running turned **2.01× into 1.08×**, and the verdict from *"delegation is pure overhead"* into *"no meaningful difference at 60 jars"* — which agrees with project #4's corrected README.
+
+**Lesson, and it is uncomfortable:** a documented fix is not a fix. The appendix entry, the code comment, and the helper data structure all existed and all described a behaviour the program did not have. **The only evidence that a fix works is the output of the fixed program**, and this one had never been produced. Writing "which turns 1.87× into 0.84×" without re-running is how a corrected bug stays shipped.
+
+### Gotcha 11 — A checkpoint whose second half tested nothing
+
+**Symptom:** `npm run approval` printed `PASS — the gate fired and both paths worked.` Underneath it:
+
+```
+  DENIED  —  "Empty the cookie jar completely."
+  jar before: 0 cookie(s)
+  The loop finished without ever pausing.
+```
+
+**Cause:** two of them, stacked.
+
+The APPROVE half eats every cookie. The DENY half then asks the agent to empty an already-empty jar; the model sensibly just *looks*, requests nothing destructive, and the gate never fires. **The second half's precondition was consumed by the first half.**
+
+And the banner collapsed both halves into one boolean — `fired = (await runOnce(…)) || fired` — so *either* path firing printed "both paths worked."
+
+**Fix:** restock the jar before each half, track the two outcomes separately, and report `PASS` / `PARTIAL` / `FAIL` accordingly — plus a non-zero exit code, because a checkpoint that cannot fail is not a checkpoint.
+
+**Lesson:** **a checkpoint whose two halves share mutable state is one checkpoint and one decoration.** Both halves here were individually correct; the ordering silently disarmed the second. And a summary line must never claim more than the run proved — which is the same failure as gotcha 10, one layer up.
 
 ---
 

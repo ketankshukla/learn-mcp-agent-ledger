@@ -11,7 +11,7 @@ This project uses the capability that turns that inside out. **Sampling** is the
 **The whole idea is two files:** [`lib/spend-gate.ts`](lib/spend-gate.ts) decides, [`lib/sampling.ts`](lib/sampling.ts) does.
 
 > 🔨 **Want to build it yourself, from an empty folder?**
-> **[BUILD_FROM_SCRATCH.md](BUILD_FROM_SCRATCH.md)** is the developer walkthrough — every command, a checkpoint proving each stage, and an appendix of the nine things that actually broke while this was being built. This README teaches you *what sampling is and why it needs a gate*; that one teaches you *how to build it*.
+> **[BUILD_FROM_SCRATCH.md](BUILD_FROM_SCRATCH.md)** is the developer walkthrough — every command, a checkpoint proving each stage, and an appendix of the eleven things that actually broke while this was being built. This README teaches you *what sampling is and why it needs a gate*; that one teaches you *how to build it*.
 
 ---
 
@@ -430,7 +430,7 @@ flowchart TB
 | **Elicitation in the browser** | The plumbing is built and `discard_batch` uses it; only the UI is missing. Attention is the scarce resource there, not money. |
 | **Per-user wallets** | Ceilings are per server. In a multi-tenant host they would need to be per server *per user*, which is the same table and a harder question about defaults. |
 
-**[NEXT_STEP.md](NEXT_STEP.md)** argues for what project #6 should be — short version: this host can now be *asked* to spend, and it remembers nothing between mornings.
+**[NEXT_STEP.md](NEXT_STEP.md)** is the series' closing retrospective — what five projects taught, what is genuinely unfinished, and which doors are open for someone else. Short version: the protocol tour is over, and the ledger this project writes is still nobody's input.
 
 ---
 
@@ -471,7 +471,7 @@ Each one is a sequel that reuses the last one's code. This project copies projec
 |---|---|---|
 | **[README.md](README.md)** *(you are here)* | Understanding | *What is sampling? Why does it need a gate? What can a host refuse to trust?* |
 | **[BUILD_FROM_SCRATCH.md](BUILD_FROM_SCRATCH.md)** | Doing | *Which commands, in what order, and what breaks along the way?* |
-| **[NEXT_STEP.md](NEXT_STEP.md)** | Deciding | *What's still missing, and what should project #6 be?* |
+| **[NEXT_STEP.md](NEXT_STEP.md)** | Reflecting | *What did five projects teach, and what's genuinely unfinished?* |
 
 ---
 

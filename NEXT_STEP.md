@@ -1,165 +1,155 @@
-# 🧭 What's the Actual Next Step?
+# 🧭 What Five Projects Taught
 
-> A planning document, written to be argued with.
+> A closing retrospective, written to be argued with.
 >
-> **Short answer: this host can now be *asked* to spend money, and it forgets everything between mornings. The thing that makes a spender safe is not a ceiling — it's a memory of what happened last time.**
+> **The series is finished.** Five projects, five of MCP's five capabilities, one host that can now be asked to spend money and knows how to say no. This document is not a plan for a sixth — it is what the five actually taught, what is genuinely unfinished, and where someone else could pick it up.
 
 ---
 
-## Part 1 — Start with a confession
+## Table of contents
 
-Project #5 works. A server asks your host to think, a gate prices the request before anything is spent, a refusal costs nothing, and a table answers *which server cost me money and why*.
-
-Here is the confession: **the ledger is written and never read.**
-
-Not by the code, anyway. Every row goes in, a human can look at a page, and the next run starts from exactly the same place as the last one — with a ceiling somebody typed once, and no idea that this particular server has asked for the same expensive thing eleven times this week and been refused eleven times.
-
-The gate is a **stateless bouncer**. It checks one number against one number. It cannot say:
-
-- "this server has never once come in under its ceiling — why is it connected?"
-- "this is the fourth identical refusal; the server isn't adapting, it's retrying"
-- "yesterday this cost 0.2¢ and today the same call estimates 6¢ — what changed?"
-
-Every one of those questions is answerable from rows we already have. Nothing reads them.
+| Part | What it covers |
+|---|---|
+| [1](#part-1--one-sentence-each) | One sentence each |
+| [2](#part-2--the-protocol-tour-is-over) | The protocol tour is over |
+| [3](#part-3--the-lessons-that-survived-contact) | The lessons that survived contact |
+| [4](#part-4--what-is-genuinely-unfinished) | What is genuinely unfinished |
+| [5](#part-5--what-id-tell-someone-starting-this) | What I'd tell someone starting this |
+| [6](#part-6--where-someone-else-could-take-it) | Where someone else could take it |
 
 ---
 
-## Part 2 — The analogy, before the real word
+## Part 1 — One sentence each
 
-You have hired a contractor who can charge to your account. Project #5 gave you two things: **a limit per job**, and **an itemised bill afterwards**.
+| | The project | The one thing it taught |
+|---|---|---|
+| **#1** | an MCP **server** | A server is a vending machine that advertises what it can do and waits. |
+| **#2** | an MCP **host** | An "AI agent" is a `while` loop. There was never anything else in the box. |
+| **#3** | the **gate** | A hint from the other side of a network boundary is not a permission model. |
+| **#4** | the **crew** | A lone agent pays again for everything it has already read, on every iteration. |
+| **#5** | the **ledger** | The dangerous request looks exactly like the safe one on the wire. |
 
-What you do not have is the thing that actually makes you safe with a contractor, which is not the limit. It is that **you remember last month.** You remember they always come in 30% over. You remember the one who quoted small and then discovered problems. You remember which supplier they use.
-
-An agent that re-derives everything every morning is not an employee. It is a very fast temp who has never worked here before, every day, forever.
+Read down that column and the series has a shape nobody planned: each project discovered that the previous one's *assumption* was the thing that needed work. #2 assumed the model should decide; #3 took that away. #3 assumed the agent that hit the gate was the one you were talking to; #4 broke it. #4 assumed the only spender was you; #5 broke that.
 
 ```mermaid
-flowchart TB
-    subgraph NOW["💸 project #5 — a bouncer with no memory"]
-        direction TB
-        N1["🧰 server asks<br/><i>6.0¢</i>"] --> N2{"> 2¢ ?"}
-        N2 -->|yes| N3["🛑 refuse"]
-        N2 -->|no| N4["✅ allow"]
-        N3 --> N5["📓 write it down"]
-        N4 --> N5
-        N5 --> N6["🕳️ …and never read it"]
-    end
+flowchart LR
+    P1["🍪 #1<br/>a server<br/><i>offers, waits</i>"]
+    P2["🔁 #2<br/>a host<br/><i>the loop</i>"]
+    P3["✋ #3<br/>the gate<br/><i>asks first</i>"]
+    P4["👥 #4<br/>the crew<br/><i>hires help</i>"]
+    P5["💸 #5<br/>the ledger<br/><i>owns the wallet</i>"]
 
-    subgraph NEXT["🧠 project #6 — a gate that has been here before"]
-        direction TB
-        M1["🧰 server asks<br/><i>6.0¢</i>"] --> M2["📓 what happened<br/>LAST time?"]
-        M2 --> M3{"p95 of this<br/>server's history"}
-        M3 -->|"in pattern"| M4["✅ allow, quietly"]
-        M3 -->|"4th identical<br/>refusal"| M5["🚩 this server is<br/>not adapting"]
-        M3 -->|"30x yesterday"| M6["⏸ something changed.<br/>ask a human."]
-    end
+    P1 -->|"who decides<br/>which tool?"| P2
+    P2 -->|"who decides<br/>what's allowed?"| P3
+    P3 -->|"who is the<br/>human talking to?"| P4
+    P4 -->|"whose money<br/>is it?"| P5
+    P5 --> END(["five of five<br/>capabilities used"])
 
-    NOW --> Q{{"the rows exist.<br/>nothing reads them."}} --> NEXT
-
-    style NOW fill:#1e293b,stroke:#64748b,color:#f8fafc
-    style NEXT fill:#052e16,stroke:#4ade80,color:#dcfce7
-    style Q fill:#78350f,stroke:#fbbf24,stroke-width:2px,color:#fef3c7
-    style N6 fill:#450a0a,stroke:#ef4444,color:#fecaca
-    style N3 fill:#7f1d1d,stroke:#ef4444,color:#fecaca
-    style M6 fill:#78350f,stroke:#fbbf24,color:#fef3c7
+    style P1 fill:#1e293b,stroke:#38bdf8,color:#f8fafc
+    style P2 fill:#1e293b,stroke:#38bdf8,color:#f8fafc
+    style P3 fill:#1e293b,stroke:#38bdf8,color:#f8fafc
+    style P4 fill:#1e293b,stroke:#38bdf8,color:#f8fafc
+    style P5 fill:#78350f,stroke:#fbbf24,stroke-width:3px,color:#fef3c7
+    style END fill:#052e16,stroke:#4ade80,color:#dcfce7
 ```
 
-The real word is **memory**, and project #4's `NEXT_STEP.md` deferred it for an honest reason — its demo was *"what changed since yesterday?"*, which meant running pantry sweeps over and over, which was exactly the expensive shape project #4 had just finished measuring.
-
-**That objection is now gone**, and project #5 is what removed it.
-
 ---
 
-## Part 3 — Why now, and not a project earlier
+## Part 2 — The protocol tour is over
 
-| You built | Why memory needs it |
+Four projects in, the confession was that we had used **one** of MCP's five capabilities. That is now closed:
+
+| Capability | Where it lives |
 |---|---|
-| 📓 **The notebook** (#3) | Rows to remember. Memory is a `select`, not a new subsystem. |
-| 👥 **The tree** (#4) | "What did we learn?" has to survive being asked by five agents at once. |
-| 💸 **The ledger** (#5) | The first thing worth remembering that is *not* about your own agent. A ledger is a memory nobody consults. |
-| 🆓 **Replay evals** (#5) | **The blocker, removed.** "Does remembering make it better?" is a hundred scored runs. At project #4 prices that was the reason to defer. It now costs $0. |
+| **tools** | every project |
+| **resources** | `pantry://inventory`, `pantry://rule` |
+| **prompts** | `weekly_digest` |
+| **sampling** | `summarise_week` — the headline |
+| **elicitation** | `discard_batch` |
 
-That last row is the argument. Project #4 deferred memory because measuring it was unaffordable. Project #5 built the thing that makes measuring it free, and then didn't use it for anything ambitious.
+Worth saying plainly, because it changes what a sixth project would even be about: **there is nothing left of the protocol to tour.** Any future work here is about what you build *on* MCP, not about what MCP offers. That is a reasonable place to stop a series named *learn MCP*.
+
+And the honest ranking of those five, having now built all of them:
+
+- **tools** is 90% of the value and 100% of the tutorials.
+- **resources** is the one you will actually reach for most in real work, and nobody demos it, because "the server offers something to read" makes a boring screenshot.
+- **prompts** is the least glamorous and the most sensible — the people who wrote the server know how to phrase a question about it better than your host does.
+- **sampling** is the one that changes the *relationship*. Everything before it was a vending machine.
+- **elicitation** costs nothing and needs no gate, because the scarce resource is attention, not money.
 
 ---
 
-## Part 4 — What's actually hard about it
+## Part 3 — The lessons that survived contact
 
-| The hard bit | Why it bites | What to do about it |
+Not the ones that sounded good — the ones that were still true after something broke.
+
+**Read the types on disk before designing around an API.** Five for five. The fifth was the largest: it revealed that the feature this whole project is about had been *redesigned*, and that the version in every tutorial throws on a serverless host. A `@deprecated` marker next to the function you were about to build on is worth more than a working example of it.
+
+**Prefer a design where the bad thing is unreachable over a check that catches it.** Project #4's sub-agents cannot recurse because `spawn_agent` is not in their tool list — an absence, not a counter that could be off by one. Project #5's version: a host that never declares `sampling: {}` cannot be asked to spend, ever. **The safest configuration is one character shorter than the useful one.**
+
+**A failure message that doesn't say what failed will be mistaken for data.** Project #4 learned this from a 0% comparison that was an exhausted credit balance. Project #5 met it twice more — an empty digest that returned as a success, and an error path that logged a real spend as $0.00.
+
+**Any comparison must compare the same amount of work.** Project #4 wrote this down as gotcha 9, built the fix's data structure, and then computed the headline from the raw totals anyway. Running that script here reproduced the exact bug its own appendix warns about: *"the crew cost 2.01×"*, from one run divided by two. **A documented fix is not a fix.** The only evidence is the output of the fixed program.
+
+**When you split one logical operation across two HTTP requests, every counter and budget that was implicitly per-operation must be re-scoped by hand.** Project #3's iteration cap, project #4's spawn cap, and project #5's sampling cap are the same bug three times.
+
+**Data does not stay yours by having been yours.** The sharpest version of #3's thesis, and it arrived from the opposite direction: `requestState` is a blob *you* minted, handed across a boundary, and got back. It is input now.
+
+---
+
+## Part 4 — What is genuinely unfinished
+
+Stated plainly rather than buried, because a retrospective that only lists wins is marketing.
+
+**Elicitation has no UI.** The server-side plumbing works and `discard_batch` completes a full round trip, but a human cannot answer it from the browser — the host auto-declines. The mechanism is proven; the interface is missing.
+
+**Haiku for sub-agents was never scored.** Both #4 and #5 named it as the obvious next measurement and neither ran it. It is one string per agent and it is now free to evaluate against stored tapes. Nobody has an excuse; it just wasn't done.
+
+**The ledger is written and never read by the code.** A human can look at a page. The gate itself checks one number against one number, with no idea that this server has asked for the same expensive thing repeatedly and been refused every time. Every such question is answerable from rows that already exist.
+
+**The spend gate's approval is asynchronous, and that is a real limitation.** You cannot make somebody else's server wait for your human. The refusal is immediate; the permission lands on the retry. It works, and it is not the same thing as project #3's pause.
+
+**`PANTRY_JARS=240` was never re-measured here.** Project #4's ceiling finding is quoted, not reproduced. The scripts support it; the run costs about a million tokens and was not worth it twice.
+
+---
+
+## Part 5 — What I'd tell someone starting this
+
+Six things, in the order they would have saved the most time.
+
+1. **Build the $0 regression suite before the feature.** Project #4's advice, and it was right — with one caveat it did not mention: *check that the thing you are replaying is actually being recorded.* The suite was built first here and still scored nothing, because the eval path skipped the shared persistence path. **A code path that skips the shared one is not a bug until something needs what the shared one produces. Then it is the whole feature, missing.**
+
+2. **Curl the servers you plan to depend on, in the first five minutes.** Three projects in a row were bitten by a past project's own auth. Your own past projects are third-party services.
+
+3. **Make the demo able to fail.** The spend gate worked perfectly and demonstrated nothing, because every request cost 0.22¢ and the ceiling was 2¢. A demonstration needs a number the rule has an opinion about.
+
+4. **Kill the process, not the shell.** Project #4 burned ~1.4M tokens on this. Check the port or the process list.
+
+5. **Write down the date next to any fact that expires.** A price table is a dated fact, not a constant. `lib/pricing.ts` is the only file in this repo whose correctness has an expiry.
+
+6. **Run the scripts you documented.** Two of the four inherited checkpoints in this repo were broken — one reporting a PASS its second half had not earned, one reproducing a bug its own appendix described. Both had been written up as working.
+
+---
+
+## Part 6 — Where someone else could take it
+
+Not a plan, just the doors that are open.
+
+| Direction | Why it's interesting | What already exists |
 |---|---|---|
-| **Memory is a retrieval problem wearing a storage costume** | Writing facts down is a `create table`. The hard part is surfacing the *three* relevant ones out of nine hundred, into a context window, at the right moment. Get it wrong and you have re-invented "paste everything," which is project #4's ceiling. | Start with the narrowest useful memory — per-server spend history — where the query is `where server_key = $1` and there is no retrieval question at all. Earn the general case. |
-| **A memory of a mistake is a permanent mistake** | An agent that learned "jar 17 is always tampered" from one bad sweep will believe it forever, confidently, and you will not know why it's wrong. | Every memory carries its provenance — the run id that produced it. And memories must be *deletable by the human*, which means they need to be legible to the human. |
-| **Remembering is a prompt-injection surface** | A tool result gets written to memory, and now a server can put text into every future conversation. **That is strictly worse than project #5's problem**, because it persists. | The lesson is already written: `requestState` taught it. Data does not stay yours by having been yours. Memories from tool output must be quarantined from memories the host wrote. |
-| **Proving it works** | "The agent seems smarter" is not a measurement. | The replay suite. Same tapes, memory on and off — and the honest possibility that it makes no difference, which project #4's compare script was built to be able to report. |
+| **Memory** | The ledger is a memory nobody consults. A ceiling could be a percentile of a server's own history rather than a number somebody typed once. | `ledger_entries` has the rows; the replay suite makes "did it help?" free to answer. |
+| **Elicitation in the browser** | The one capability that is built but not usable by a human. | Full server round trip; needs a card and a POST. |
+| **Cheaper workers, scored** | The measurement both #4 and #5 deferred. | One string per agent, thirteen stored tapes to score against. |
+| **Per-user wallets** | Ceilings are per server. Multi-tenant hosting needs per server *per user*. | Same table, one more column in the key — and a genuinely hard question about defaults. |
+| **A second host** | Everything here is one host's opinion. Two hosts with different ceilings talking to the same server is where the policy questions get real. | The servers are open and speak both protocol eras. |
 
 ---
 
-## Part 5 — The demo that would prove it
+## The last word
 
-Project #1: *"roll me three d20s."* #2: *"roll 3d20, then put that many cookies in the jar."* #3: *"empty the jar"* — and watching it stop. #4: *"here are 240 jars"* — and watching it hire help. #5: *"summarise the pantry week"* — and watching your host refuse to pay for it.
-
-Project #6's:
-
-> **"Is this normal?"**
-
-Asked about a sampling request. And the host answers from its own ledger: *"No. This server has asked for a deep digest eleven times this week, been refused eleven times, and never once adjusted what it asked for. It costs you nothing, but it is not going to stop."*
-
-Then the part that matters, exactly as #3's and #5's did:
-
-> **Watch the ceiling set itself.** Not a number a human typed once — a number derived from what this server has actually done, with the human approving the *policy* rather than each request.
-
-That picture — *a gate that has been here before* — is what project #6 is aiming at.
-
----
-
-## Part 6 — What I deliberately did NOT pick
-
-**A prettier approval UI.** The refusal card works. Approving from Slack is plumbing, not a lesson — same conclusion project #4 reached, and for the same reason.
-
-**More capabilities.** There aren't any. Five of five are now used. That is worth saying plainly: the *protocol* tour is finished, and any future project is about what you build on it rather than what it offers.
-
-**Deeper agent trees.** Still mostly more of the same, still one new idea (a real depth counter) for a lot of work.
-
-**Multi-tenant wallets.** Genuinely useful, genuinely not a lesson — it is the same table with a second column in the primary key. Worth doing in a product, not worth a project.
-
----
-
-## Part 7 — Decisions I'd settle before starting
-
-| Question | Suggested answer | Why |
-|---|---|---|
-| **What kind of memory** | Start with **spend memory** — per-server history read by the gate. Then episodic ("what happened in this pantry before"). | The first has no retrieval problem, so you learn the write/provenance/deletion half in isolation. |
-| **Where it lives** | Postgres, extending this schema. `ledger_entries` is already a memory; give it readers. | A vector database is a retrieval answer to a question you have not yet earned. |
-| **How the gate uses it** | A ceiling becomes a **percentile of this server's own history**, with a human-set hard cap on top. | Keeps the human deciding policy, not requests. Keeps the hard cap for the case where history is a lie. |
-| **Injection boundary** | Memories written from **tool output** are tagged and never enter the system prompt. Host-authored memories may. | Project #5's `requestState` lesson, applied before it bites rather than after. |
-| **Proving it** | Replay suite, memory on vs off, same tapes. **State how many runs went into each side before quoting a ratio.** | Project #4's gotcha 9. The number that survives review is the one whose denominators match. |
-| **Model** | `claude-sonnet-5` for the orchestrator, unchanged — **and finally score Haiku for sub-agents**, which #4 and #5 both deferred | Change one variable at a time. This is the cheapest it will ever be to measure. |
-
----
-
-## Part 8 — One thing worth doing before any of that
-
-It takes an afternoon:
-
-**Make the replay suite run on every commit.**
-
-It costs nothing, it scores thirteen cases in seconds, and right now it is a command somebody has to remember to type. A regression net you have to remember is a regression net that catches things a week late.
-
-> **The lesson project #5 actually taught, in one line:**
-> **The dangerous thing is not that a server can spend your money — it's that nothing about the request looks dangerous.** A `tools/call` that costs six cents and a `tools/call` that costs nothing are the same shape on the wire. Everything in this project exists to put a price on that request *before* it happens, because afterwards is a receipt, not a decision.
-
----
-
-## Part 9 — Decisions, settled
-
-| Question | Decision | Why |
-|---|---|---|
-| **What** | **Memory** — starting with the ledger the gate already writes and never reads | The gap is visible in this repo, and the thing that used to make it unaffordable to measure is now free. |
-| **Repo name** | **`learn-mcp-agent-memory`** | The series reads *server → loop → guard → crew → ledger → memory*. |
-| **Scope** | Spend memory, then episodic memory, then the self-setting ceiling. Injection quarantine is committed, not stretch. | The third one is the demo; the first two are what make it honest. |
-| **Cost discipline** | Replay-first, always. Live runs only for questions replay genuinely cannot answer. | Project #5 spent about **$1.40** total, and the single most expensive mistake was re-running a suite whose tapes weren't being saved. |
-| **Done when** | All 13 existing cases still pass, the gate consults history, a memory can be deleted by a human, and tool-output memories provably cannot reach the system prompt | Three of those four are free to check. |
-
-> ⚠️ **The one thing to verify at build time, not now:** whether the memory tool in the Anthropic SDK on your disk is a fit, or whether this wants to be plain Postgres. **Read the `.d.ts` before designing around it.** That instruction has now paid off five times out of five, and the fifth was the largest: it revealed that the feature this entire project is about had been redesigned, and that the version in every tutorial throws.
+> **The dangerous thing is not that a server can spend your money — it's that nothing about the request looks dangerous.**
+>
+> A `tools/call` that costs six cents and a `tools/call` that costs nothing are the same shape on the wire. Everything in project #5 exists to put a price on that request *before* it happens, because afterwards is a receipt, not a decision.
 
 ---
 
