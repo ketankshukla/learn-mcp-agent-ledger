@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "kitchen-local": {
+      "type": "http",
+      "url": "http://localhost:3000/api/kitchen"
+    },
+    "kitchen-live": {
+      "type": "http",
+      "url": "https://learn-mcp-agent-ledger.vercel.app/api/kitchen"
+    },
+    "pantry-local": {
+      "type": "http",
+      "url": "http://localhost:3000/api/pantry"
+    },
+    "pantry-live": {
+      "type": "http",
+      "url": "https://learn-mcp-agent-ledger.vercel.app/api/pantry"
+    },
+    "cookie-jar-local": {
+      "type": "http",
+      "url": "http://localhost:3000/api/jar"
+    },
+    "cookie-jar-live": {
+      "type": "http",
+      "url": "https://learn-mcp-agent-ledger.vercel.app/api/jar"
+    },
+    "cookie-jar-forgetful": {
+      "type": "http",
+      "url": "https://learn-mcp-5-year-old.vercel.app/api/mcp"
+    },
+    "pantry-project-4": {
+      "type": "http",
+      "url": "https://learn-mcp-agent-crew.vercel.app/api/pantry"
+    }
+  }
+}
