@@ -7,6 +7,7 @@ This project uses the capability that turns that inside out. **Sampling** is the
 🔴 **Live app:** https://learn-mcp-agent-ledger.vercel.app
 🔌 **Live MCP endpoints:** `/api/kitchen` (the one that asks), `/api/pantry`, `/api/jar` — all **open**, deliberately
 🍪 **[#1](https://github.com/ketankshukla/learn-mcp-5-year-old)** the server · **[#2](https://github.com/ketankshukla/learn-mcp-agent-loop)** the loop · **[#3](https://github.com/ketankshukla/learn-mcp-agent-guard)** the gate · **[#4](https://github.com/ketankshukla/learn-mcp-agent-crew)** the crew
+📝 **Write-up:** [8 allowed at 13.0¢. 5 refused at $0.00](https://ketanshukla.dev/blog/eight-allowed-five-refused-at-zero-dollars)
 
 **The whole idea is two files:** [`lib/spend-gate.ts`](lib/spend-gate.ts) decides, [`lib/sampling.ts`](lib/sampling.ts) does.
 
